@@ -1,0 +1,206 @@
+% Build: latexmk -pdf main.tex
+% (runs pdflatex -> biber -> pdflatex -> pdflatex automatically)
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Fonts and page layout
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+% ---------------------------------------------------------------------------
+% Graphics, floats, and subfigures
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+
+% ---------------------------------------------------------------------------
+% Tables
+% ---------------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+
+% ---------------------------------------------------------------------------
+% Units and chemistry
+% siunitx v3: prefer \qty{...}{...} and \unit{...} over \SI{...}.
+% \angstrom was removed in v3; use \textangstrom (text mode) or \AA if needed.
+% ---------------------------------------------------------------------------
+\usepackage{siunitx}
+\usepackage[version=4]{mhchem}
+
+% ---------------------------------------------------------------------------
+% Typography
+% ---------------------------------------------------------------------------
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ---------------------------------------------------------------------------
+% Bibliography (biber backend)
+% numeric-comp: compact bracketed numbers, the common choice for journals
+% that number references. For author-year journals use style=authoryear-comp.
+% ---------------------------------------------------------------------------
+\usepackage[backend=biber, style=numeric-comp, sorting=nyt,
+            giveninits=true, doi=true, url=true, eprint=true]{biblatex}
+\addbibresource{references.bib}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks (loaded last, immediately before any cleveref)
+% Choose either colorlinks with explicit colors, or hidelinks alone.
+% ---------------------------------------------------------------------------
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+
+% Marker for author/affiliation superscripts that also works in PDF metadata.
+\newcommand{\affilmark}[1]{\texorpdfstring{\textsuperscript{#1}}{#1}}
+
+% ---------------------------------------------------------------------------
+% Title block
+% ---------------------------------------------------------------------------
+\title{A Portable LaTeX Template for Journal Manuscripts}
+\author{First A. Author\affilmark{1,*}, Second B. Author\affilmark{1}, and Third C. Author\affilmark{2}\\[0.8em]
+\small \affilmark{1}Department of Example Science, Example University, Example City, Country\\
+\small \affilmark{2}Institute of Applied Examples, Another University, Another City, Country\\
+\small \affilmark{*}Corresponding author: first.author@example.edu}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent This article introduces a portable LaTeX template for preparing journal manuscripts. The template is designed for a generic, peer-reviewed journal and provides complete front matter, structured sections, and reusable examples of modern typesetting practice. Mathematical models are presented with the \texttt{amsmath} suite, physical quantities are formatted through \texttt{siunitx}, and chemical formulae are typeset consistently with \texttt{mhchem}. Tables use \texttt{booktabs} rules and aligned numeric columns, while figures rely on self-contained placeholders so that the document compiles in any empty directory without external assets. The bibliography is managed with \texttt{biblatex} and \texttt{biber} and is intended to consume a Zotero Better~BibTeX export that updates automatically; the references included here are placeholders only. Each section contains short sample paragraphs that show the intended structure of a submission, including methods, results, and discussion. The accompanying \texttt{README.md} explains the build command, the bibliography workflow, and the recommended Zotero export settings. The template is meant to serve as a clean starting point that authors can adapt to the requirements of a specific journal without redesigning the document layout.
+\end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} LaTeX template; journal article; measurement uncertainty; bibliography management; reproducibility
+
+\section{Introduction}
+
+Journal manuscripts combine narrative argument with a large amount of structured material: equations, units, chemical formulae, tables, figures, and references. When these elements are prepared ad hoc, small inconsistencies accumulate and slow down both review and production \parencite{smith2021}. A reusable template addresses this problem by fixing conventions once and applying them throughout the manuscript. \textcite{lee2022} argue that such conventions are particularly valuable for measurement-based work, where units and uncertainty statements must remain unambiguous.
+
+This article documents a portable LaTeX template for a generic journal submission. The template targets the standard \texttt{article} class rather than a journal-specific class, so it can be adapted without redesigning the document. Section~\ref{sec:methods} describes the measurement model used in the worked example, Section~\ref{sec:results} presents representative results, and Section~\ref{sec:discussion} discusses the design choices behind the template. The sample content is intentionally short but exercises every element that a real manuscript is likely to need.
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Sample preparation}
+
+Aqueous samples were prepared by dissolving \ce{NaCl} (analytical grade) in ultrapure \ce{H2O} at \qty{25}{\celsius}. Three aliquots of \qtyrange{20}{25}{\milli\litre} were transferred to pre-weighed flasks, and dissolved \ce{CO2} was removed by brief degassing. All masses were recorded on a balance with a resolution of \qty{0.1}{\milli\gram}.
+
+\subsection{Measurement model}
+
+The density of each sample follows directly from its mass $m$ and volume $V$,
+\begin{equation}
+  \rho = \frac{m}{V},
+  \qquad
+  u(\rho) = \rho\sqrt{\left[\frac{u(m)}{m}\right]^{2} + \left[\frac{u(V)}{V}\right]^{2}},
+  \label{eq:density}
+\end{equation}
+where $u(\cdot)$ denotes the standard uncertainty. Equation~\eqref{eq:density} assumes that the inputs are independent and that the volume uncertainty is dominated by the volumetric flask. Following the usual \enquote{uncertainty budget} approach, the resulting relative uncertainty was approximately \qty{0.4}{\percent}, which is small enough to compare the three aliquots directly.
+
+\subsection{Statistical analysis}
+
+Each aliquot was measured \num{5} times. Results are reported as means with standard deviations. All calculations used double precision, and no value was rounded before the final step. As a consistency check, the accepted density of pure water at this temperature is close to \qty{0.997}{\gram\per\cubic\centi\metre}.
+
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:density} lists the measured masses, volumes, and derived densities. The three aliquots agree within the stated uncertainty, with a mean density of \qty{0.999}{\gram\per\cubic\centi\metre}. The largest deviation, for sample~B, is \qty{0.005}{\gram\per\cubic\centi\metre} above the mean.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Measured masses and volumes with the derived density for three aqueous samples. Values are reported as mean $\pm$ standard deviation ($n = 5$).}
+  \label{tab:density}
+  \begin{tabular}{@{}l S[table-format=2.3] S[table-format=2.2] S[table-format=1.3]@{}}
+    \toprule
+    Sample & {Mass (\unit{\gram})} & {Volume (\unit{\milli\litre})} & {Density (\unit{\gram\per\cubic\centi\metre})} \\
+    \midrule
+    A & 25.013 & 25.10 & 0.997 \\
+    B & 25.108 & 25.02 & 1.004 \\
+    C & 24.987 & 25.08 & 0.996 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:timings} reports illustrative timings for two groups and two conditions. Baseline values increase from \qty{12.4}{\milli\second} in the control group to \qty{18.2}{\milli\second} in the sample group, and treatment adds roughly \qty{3.4}{\milli\second} in both cases.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Illustrative timings for two groups and two conditions. The \texttt{tabularx} environment keeps the description column flexible while the final column remains numerically aligned.}
+  \label{tab:timings}
+  \begin{tabularx}{\linewidth}{@{}l l X S[table-format=2.1]@{}}
+    \toprule
+    Group & Condition & Description & {Time (\unit{\milli\second})} \\
+    \midrule
+    \multirow{2}{*}{Control} & Baseline & Untreated reference samples & 12.4 \\
+                             & Treated  & Same samples after exposure & 15.8 \\
+    \multirow{2}{*}{Sample}  & Baseline & Prepared aqueous aliquots & 18.2 \\
+                             & Treated  & Aliquots after the same exposure & 21.6 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Figure~\ref{fig:placeholder} shows the placeholder layout used for a two-panel figure. Panels~\ref{fig:panel-a} and~\ref{fig:panel-b} are generated with rules and frames, so the document compiles without external image files.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.47\linewidth}
+    \centering
+    % Replace the framed rule below with real artwork, for example:
+    % \includegraphics[width=\linewidth]{figure-a.pdf}
+    \fbox{\rule{0pt}{3.5cm}\rule{0.9\linewidth}{0pt}}
+    \caption{Placeholder for panel (a).}
+    \label{fig:panel-a}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.47\linewidth}
+    \centering
+    \fbox{\rule{0pt}{3.5cm}\rule{0.9\linewidth}{0pt}}
+    \caption{Placeholder for panel (b).}
+    \label{fig:panel-b}
+  \end{subfigure}
+  \caption{Two-panel placeholder figure. Replace each framed rule with
+    \texttt{\textbackslash includegraphics} when real artwork is available.}
+  \label{fig:placeholder}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+The template makes three design choices that are worth stating explicitly. First, it keeps the generic \texttt{article} class and a one-inch margin, which produces a layout close to many journal submission formats while remaining portable. Second, it centralizes units and chemistry in \texttt{siunitx} and \texttt{mhchem}, so that a single convention governs every quantity and formula \parencite{lee2022}. Third, it treats the bibliography as an external, machine-managed resource: the template consumes a Zotero export and never edits it by hand.
+
+The numeric citation style used here suits journals that print bracketed reference numbers. Authors preparing for an author--year journal can switch to \texttt{style=authoryear-comp} without changing the citation commands, because \textcite{patel2023} and \parencite{smith2021} are style-independent.
+
+\section{Conclusion}
+
+A compact, self-contained LaTeX template can remove a surprising amount of friction from manuscript preparation. The example in this article compiles in an empty directory, uses only standard TeX~Live packages, and demonstrates the conventions that most often cause trouble: units, chemistry, tables, figures, and bibliography management. Authors can replace the sample content while keeping the preamble and the Zotero workflow intact.
+
+\section*{Acknowledgments}
+
+The authors thank the anonymous reviewers for comments that improved the presentation of this template.
+
+\section*{Funding}
+
+This work received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\section*{Conflict of interest}
+
+The authors declare no competing interests.
+
+\section*{Data availability}
+
+The template source, the placeholder bibliography, and the example manuscript are available at \url{https://example.org/latex-template}. The numerical values shown in the tables are illustrative; no experimental dataset was generated for this article.
+
+\printbibliography
+
+\end{document}
